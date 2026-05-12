@@ -1,46 +1,77 @@
-Project Overview
+drop table if exists zepto;
 
-Performed exploratory data analysis and business insight generation on Zepto product inventory data using SQL.
+create table zepto(
+sku_id SERIAL PRIMARY KEY,
+category VARCHAR(120),
+name VARCHAR(150) NOT NULL,
+mrp NUMERIC(8,2),
+discountPercent NUMERIC(5,2),
+availableQuantity INTEGER,
+discountSellingPrice NUMERIC(8,2),
+weightInGms INTEGER,
+outofStock BOOLEAN,
+quantity INTEGER
+);
 
-The project focused on:
+--data exploration
 
-Data cleaning
-Product inventory analysis
-Discount analysis
-Revenue estimation
-Out-of-stock insights
-Category-wise business analytics
-Tools Used
-PostgreSQL / SQL
-Data Cleaning
-Aggregate Functions
-GROUP BY, HAVING, ORDER BY
-Business Insight Queries
-Key Insights
-Identified top discounted products based on discount percentage
-Analyzed high MRP products that were out of stock
-Estimated category-wise revenue
-Found premium products with low discounts
-Identified categories offering highest average discounts
-SQL Concepts Used
-Data Cleaning
-Filtering
-Aggregations
-Sorting
-GROUP BY
-HAVING
-DISTINCT
-Conditional Queries
-Dataset
+--count of rows 
+SELECT COUNT(*) FROM zepto;
 
-Retail product dataset containing:
+--sample data
+SELECT * FROM zepto
+LIMIT 10;
 
-Product Category
-MRP
-Discount Percentage
-Available Quantity
-Selling Price
-Stock Availability
-Outcome
+--null values
+SELECT * FROM zepto
+WHERE name IS NULL
+OR
+category IS NULL
+OR
+mrp IS NULL
+OR
+discountPercent IS NULL
+OR
+discountSellingPrice IS NULL
+OR
+weightInGms IS NULL
+OR
+availableQuantity IS NULL
+OR
+outofStock IS NULL
+OR 
+quantity IS NULL;
 
-Generated business-focused insights from raw retail inventory data using SQL queries and analytical thinking.
+--different product categories 
+SELECT DISTINCT category
+FROM zepto
+ORDER BY category;
+
+--products in stock vs out of stock
+SELECT outOfStock, COUNT(sku_id)
+FROM zepto
+GROUP BY outOfStock;
+
+--product names present multiple times
+SELECT name, COUNT(sku_id) as "Number of SKUs"
+FROM zepto
+GROUP BY name
+HAVING count(sku_id) > 1
+ORDER BY count(sku_id) DESC;
+
+--data cleaning
+
+--products with price = 0
+SELECT * FROM zepto
+WHERE mrp = 0 OR discountSellingPrice = 0;
+
+DELETE FROM zepto
+WHERE MRP = 0;
+
+--convert paise to rupees
+UPDATE zepto
+SET mrp = mrp/100.0,
+discountSellingPrice = discountSellingPrice/100.0;
+
+SELECT mrp, discountSellingPrice FROM zepto
+
